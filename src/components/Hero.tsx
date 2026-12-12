@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, MotionConfig, useInView, useScroll, useTransform, type Variants } from "framer-motion";
+import TypedName, { TYPING_TIME } from "./TypedName";
 import { ArrowRight, Download, Github, Linkedin, Mail, Volume2, VolumeX } from "lucide-react";
 
 const VIDEO = "/assets/waling_video_bgremove.webm";
@@ -14,15 +15,17 @@ const CLOSE_UP_AT = 6;
 const ease = [0.16, 1, 0.3, 1] as const;
 const stagger: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.25 } },
+  show: { transition: { staggerChildren: 0.13, delayChildren: TYPING_TIME - 0.2 } },
 };
 const rise: Variants = {
   hidden: { opacity: 0, y: 28 },
   show: { opacity: 1, y: 0, transition: { duration: 1, ease } },
 };
-const riseMasked: Variants = {
-  hidden: { y: "108%" },
-  show: { y: "0%", transition: { duration: 1.2, ease } },
+/** The round buttons arrive one after another */
+const icons: Variants = { hidden: {}, show: { transition: { staggerChildren: 0.08 } } };
+const pop: Variants = {
+  hidden: { opacity: 0, scale: 0.4 },
+  show: { opacity: 1, scale: 1, transition: { duration: 0.7, ease } },
 };
 
 const iconClass =
@@ -87,7 +90,7 @@ export default function Hero({ startAnimation }: { startAnimation: boolean }) {
   };
 
   const figureClass =
-    "absolute left-1/2 top-[7svh] h-[76svh] w-auto max-w-none -translate-x-1/2 wide:bottom-0 wide:top-auto wide:h-[98svh]";
+    "[mask-image:linear-gradient(to_right,transparent,#000_14%)] absolute left-1/2 top-[7svh] h-[76svh] w-auto max-w-none -translate-x-1/2 wide:bottom-0 wide:top-auto wide:h-[98svh]";
 
   return (
     <MotionConfig reducedMotion="user">
@@ -141,15 +144,10 @@ export default function Hero({ startAnimation }: { startAnimation: boolean }) {
           animate={startAnimation ? "show" : "hidden"}
           className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-6 sm:px-8 sm:pb-10 md:px-12 wide:ml-[50%] wide:mr-0 wide:max-w-[36rem] wide:justify-center wide:pb-0 wide:pl-0 wide:pt-[8svh]"
         >
-          <h1 className="font-display text-[clamp(3rem,17.5vw,8.5rem)] font-semibold leading-[0.95] tracking-tight text-[#f1ede4] wide:text-[clamp(3rem,min(8vw,16svh),8.5rem)] flat:flex flat:gap-[0.25em] flat:text-[min(6.4vw,15svh)]">
-            {["Er. Vidhi", "Markana"].map((word) => (
-              <span key={word} className="block overflow-hidden pb-[0.06em]">
-                <motion.span variants={riseMasked} className="block">
-                  {word}
-                </motion.span>
-              </span>
-            ))}
-          </h1>
+          <TypedName
+            start={startAnimation}
+            className="font-display text-[clamp(3rem,17.5vw,8.5rem)] font-semibold leading-[0.95] tracking-tight text-[#f1ede4] wide:text-[clamp(3rem,min(8vw,16svh),8.5rem)] flat:text-[min(6.4vw,15svh)]"
+          />
 
           <motion.p variants={rise} className="mt-3 font-display text-2xl text-[#f3c567] sm:text-3xl">
             AI/ML Engineer
@@ -177,9 +175,10 @@ export default function Hero({ startAnimation }: { startAnimation: boolean }) {
             )}
           </motion.div>
 
-          <motion.div variants={rise} className="mt-6 flex items-center gap-2.5 wide:mt-8 compact:hidden flat:hidden">
+          <motion.div variants={icons} className="mt-6 flex items-center gap-2.5 wide:mt-8 compact:hidden flat:hidden">
             {socials.map(({ icon: Icon, label, href }) => (
-              <a
+              <motion.a
+                variants={pop}
                 key={href}
                 href={href}
                 {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })}
@@ -187,17 +186,18 @@ export default function Hero({ startAnimation }: { startAnimation: boolean }) {
                 className={iconClass}
               >
                 <Icon className="h-[18px] w-[18px]" />
-              </a>
+              </motion.a>
             ))}
             {!showStill && (
-              <button
+              <motion.button
+                variants={pop}
                 type="button"
                 onClick={toggleMute}
                 aria-label={isMuted ? "Turn video sound on" : "Turn video sound off"}
                 className={`${iconClass} cursor-pointer`}
               >
                 {isMuted ? <VolumeX className="h-[18px] w-[18px]" /> : <Volume2 className="h-[18px] w-[18px]" />}
-              </button>
+              </motion.button>
             )}
           </motion.div>
         </motion.div>

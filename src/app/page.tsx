@@ -38,7 +38,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="relative bg-black min-h-screen text-white overflow-x-clip selection:bg-white selection:text-black">
+    <main className="relative bg-black min-h-screen text-white overflow-x-clip">
       {/* Preloader Overlay Screen */}
       <AnimatePresence mode="wait">
         {isLoading && (

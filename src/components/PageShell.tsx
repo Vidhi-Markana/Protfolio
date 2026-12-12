@@ -12,7 +12,7 @@ export default function PageShell({ children }: { children: React.ReactNode }) {
   useEffect(markIntroSeen, []);
 
   return (
-    <main className="relative min-h-screen overflow-x-clip bg-[#09090b] text-white selection:bg-white selection:text-black">
+    <main className="relative min-h-screen overflow-x-clip bg-[#09090b] text-white">
       <SmoothScroll />
       <Navbar />
       <CustomCursor />

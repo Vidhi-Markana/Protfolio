@@ -64,7 +64,7 @@ export default function RootLayout({
       // No fixed height here: Lenis watches <html> to learn when the page gets taller
       className={`${inter.variable} ${outfit.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col bg-black text-white selection:bg-neutral-800 selection:text-white">
+      <body className="min-h-screen flex flex-col bg-black text-white">
         {children}
         <PageTransition />
       </body>

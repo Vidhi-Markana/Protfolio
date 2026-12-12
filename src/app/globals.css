@@ -147,6 +147,23 @@ body {
   field-sizing: content;
 }
 
+/* Keep the letter's own look when the browser fills a field in, instead of its pale blue box */
+.letter-field:-webkit-autofill,
+.letter-field:-webkit-autofill:hover,
+.letter-field:-webkit-autofill:focus {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: #f3c567;
+  caret-color: #f3c567;
+}
+
+/* Selected text: dark on gold everywhere. Fill colour too, or autofilled text would stay gold on gold */
+::selection {
+  background-color: #f3c567;
+  color: #1b1813;
+  -webkit-text-fill-color: #1b1813;
+}
+
 /* Page-to-page fade, see app/template.tsx */
 @media (prefers-reduced-motion: no-preference) {
   .page-in {
