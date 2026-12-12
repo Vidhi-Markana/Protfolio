@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { motion, useTransform, MotionValue } from "framer-motion";
+import Link from "next/link";
+import { motion, useInView, useTransform, MotionValue } from "framer-motion";
 import { ArrowDown, Github, Linkedin, Mail, Volume2, VolumeX } from "lucide-react";
+
+const MotionLink = motion.create(Link);
 
 export default function Hero({
   scrollProgress,
@@ -17,6 +20,15 @@ export default function Hero({
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+
+  // Decoding the video off screen would take time away from scrolling
+  const videoVisible = useInView(videoRef);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !startAnimation) return;
+    if (videoVisible) video.play().catch(() => {});
+    else video.pause();
+  }, [videoVisible, startAnimation]);
 
   const toggleMute = () => {
     if (videoRef.current) {
@@ -34,10 +46,6 @@ export default function Hero({
 
   useEffect(() => {
     if (!startAnimation) return;
-
-    if (videoRef.current) {
-      videoRef.current.play().catch((err) => console.log("Video autoplay play block:", err));
-    }
 
     let index1 = 0;
     let index2 = 0;
@@ -113,11 +121,14 @@ export default function Hero({
           {/* Subtitle Tagline */}
           <motion.div
             initial={{ y: 20, opacity: 0 }}
-            animate={startAnimation ? { y: 0, opacity: 0.85 } : { y: 20, opacity: 0 }}
+            animate={startAnimation ? { y: 0, opacity: 1 } : { y: 20, opacity: 0 }}
             transition={{ delay: 0.25, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-            className="text-[8.5px] xs:text-[9.5px] sm:text-xs font-mono tracking-[0.2em] sm:tracking-[0.32em] uppercase text-neutral-300 max-w-xs sm:max-w-none"
+            className="mt-1 sm:mt-2"
           >
-            Passionate Computer Engineer & Developer
+            <p className="font-display text-2xl sm:text-3xl text-[#f3c567]">AI/ML Engineer</p>
+            <p className="mt-2 max-w-md text-sm sm:text-lg leading-relaxed text-neutral-300">
+              Building AI for genomics, healthcare and speech.
+            </p>
           </motion.div>
         </div>
       </div>
@@ -168,10 +179,8 @@ export default function Hero({
         </motion.div>
 
         {/* Scroll Down Trigger */}
-        <motion.button
-          onClick={() => {
-            document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
-          }}
+        <MotionLink
+          href="/#about"
           initial={{ opacity: 0 }}
           animate={startAnimation ? { opacity: 1 } : { opacity: 0 }}
           transition={{ delay: 0.5, duration: 0.8 }}
@@ -185,17 +194,17 @@ export default function Hero({
             <span>Scroll</span>
             <ArrowDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 mt-0.5 text-amber-500/80" />
           </motion.div>
-        </motion.button>
+        </MotionLink>
 
-        {/* Availability Badge */}
+        {/* Current Role */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={startAnimation ? { opacity: 1 } : { opacity: 0 }}
           transition={{ delay: 0.6, duration: 0.8 }}
-          className="hidden sm:flex flex-col text-right font-mono text-[8px] sm:text-[9px] text-neutral-400 tracking-widest uppercase"
+          className="hidden sm:flex flex-col text-right text-sm text-neutral-400"
         >
-          <span>Software Engineer</span>
-          <span className="text-amber-400/90 mt-0.5">● Available For Hire</span>
+          <span>Currently at</span>
+          <span className="text-white mt-0.5">Dual Life Quant</span>
         </motion.div>
       </footer>
     </motion.section>

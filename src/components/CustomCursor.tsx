@@ -3,103 +3,89 @@
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
+type Mode = "idle" | "link" | "text";
+
+/** What the ring looks like over plain page, something clickable, and a text field. */
+const ring: Record<Mode, { width: number; height: number; backgroundColor: string }> = {
+  idle: { width: 30, height: 30, backgroundColor: "rgba(255,255,255,0)" },
+  link: { width: 52, height: 52, backgroundColor: "rgba(255,255,255,0.14)" },
+  text: { width: 3, height: 34, backgroundColor: "rgba(255,255,255,1)" },
+};
+
 export default function CustomCursor({ active = true }: { active?: boolean }) {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [mode, setMode] = useState<Mode>("idle");
+  const [pressed, setPressed] = useState(false);
 
-  // Framer motion values for position
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-
-  // Springs for trailing effect (tailored for smooth responsiveness)
-  const springConfig = { damping: 30, stiffness: 280, mass: 0.5 };
-  const cursorXSpring = useSpring(cursorX, springConfig);
-  const cursorYSpring = useSpring(cursorY, springConfig);
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+  // Stiff enough that the ring stays around the dot, soft enough to feel like it glides
+  const ringX = useSpring(x, { stiffness: 900, damping: 55, mass: 0.5 });
+  const ringY = useSpring(y, { stiffness: 900, damping: 55, mass: 0.5 });
 
   useEffect(() => {
-    if (!active) {
-      document.documentElement.classList.remove("custom-cursor-enabled");
-      return;
-    }
+    // Only where there is a mouse; the matching CSS hides the system cursor from 1024px
+    if (!active || !window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches) return;
+    const root = document.documentElement;
+    root.classList.add("custom-cursor-enabled");
 
-    // Only run on desktop devices
-    if (typeof window === "undefined" || window.innerWidth < 1024) return;
-
-    // Enable custom cursor styles (hides default cursor)
-    document.documentElement.classList.add("custom-cursor-enabled");
-
-    const moveCursor = (e: MouseEvent) => {
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+    let seen = false;
+    const move = (e: PointerEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+      if (!seen) {
+        // Arrive at the pointer instead of flying in from the corner
+        ringX.jump(e.clientX);
+        ringY.jump(e.clientY);
+        seen = true;
+        setVisible(true);
+      }
+      const el = e.target instanceof Element ? e.target : null;
+      setMode(
+        el?.closest("textarea, input:not([type=range]):not([type=radio])")
+          ? "text"
+          : el?.closest("a, button, label, input, [role='button']")
+            ? "link"
+            : "idle"
+      );
     };
-
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
-
-    const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      // Check if hovering over buttons, links, inputs, or clickable items
-      const isInteractive =
-        target.tagName === "A" ||
-        target.tagName === "BUTTON" ||
-        target.tagName === "INPUT" ||
-        target.tagName === "TEXTAREA" ||
-        target.closest("a") ||
-        target.closest("button") ||
-        target.closest("[role='button']") ||
-        target.style.cursor === "pointer";
-
-      setIsHovered(!!isInteractive);
+    const leave = () => {
+      seen = false;
+      setVisible(false);
     };
+    const down = () => setPressed(true);
+    const up = () => setPressed(false);
 
-    window.addEventListener("mousemove", moveCursor);
-    document.addEventListener("mouseleave", handleMouseLeave);
-    document.addEventListener("mouseenter", handleMouseEnter);
-    window.addEventListener("mouseover", handleMouseOver);
-
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
+    root.addEventListener("pointerleave", leave);
     return () => {
-      document.documentElement.classList.remove("custom-cursor-enabled");
-      window.removeEventListener("mousemove", moveCursor);
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      document.removeEventListener("mouseenter", handleMouseEnter);
-      window.removeEventListener("mouseover", handleMouseOver);
+      root.classList.remove("custom-cursor-enabled");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      root.removeEventListener("pointerleave", leave);
     };
-  }, [active, cursorX, cursorY, isVisible]);
+  }, [active, x, y, ringX, ringY]);
 
   if (!active) return null;
 
   return (
-    <div className="hidden lg:block">
-      {/* Outer Spring Ring */}
+    <div className="pointer-events-none hidden mix-blend-difference lg:fixed lg:inset-0 lg:z-[9999] lg:block" aria-hidden="true">
       <motion.div
-        className="fixed top-0 left-0 w-8 h-8 border border-white/30 rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 mix-blend-difference"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-        }}
-        animate={{
-          opacity: isVisible ? 1 : 0,
-          scale: isHovered ? 1.5 : 1,
-          borderColor: isHovered ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.4)",
-        }}
-        transition={{
-          scale: { type: "spring", stiffness: 300, damping: 20 },
-        }}
+        className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70"
+        style={{ x: ringX, y: ringY }}
+        initial={false}
+        animate={{ ...ring[mode], opacity: visible ? 1 : 0, scale: pressed ? 0.8 : 1 }}
+        transition={{ type: "spring", stiffness: 420, damping: 32 }}
       />
-      
-      {/* Inner Pinpoint Dot */}
       <motion.div
-        className="fixed top-0 left-0 w-1.5 h-1.5 bg-white rounded-full pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 mix-blend-difference"
-        style={{
-          x: cursorX,
-          y: cursorY,
-        }}
-        animate={{
-          opacity: isVisible ? 1 : 0,
-          scale: isHovered ? 0.5 : 1,
-        }}
-        transition={{ scale: { duration: 0.15 } }}
+        className="absolute left-0 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"
+        style={{ x, y }}
+        initial={false}
+        animate={{ opacity: visible && mode !== "text" ? 1 : 0 }}
+        transition={{ duration: 0.15 }}
       />
     </div>
   );

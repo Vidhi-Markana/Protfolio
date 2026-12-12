@@ -1,7 +1,19 @@
+import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
+// The router can hand this computer a new address at any time, so look it up instead of typing
+// it in. Lets phones and other devices on the same network open the dev server.
+const localAddresses = Object.values(networkInterfaces())
+  .flatMap((addresses) => addresses ?? [])
+  .filter(({ family, internal }) => family === "IPv4" && !internal)
+  .map(({ address }) => address);
+
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.1.16", "192.168.1.16:3000"]
+  allowedDevOrigins: localAddresses,
+  // The standard name is llms.txt; people also try the singular
+  async redirects() {
+    return [{ source: "/llm.txt", destination: "/llms.txt", permanent: true }];
+  },
 };
 
 export default nextConfig;

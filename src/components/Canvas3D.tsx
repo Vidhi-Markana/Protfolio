@@ -110,9 +110,6 @@ function LightingRig({ scrollProgress }: { scrollProgress: MotionValue<number> }
         penumbra={0.8}
         intensity={35}
         color="#fffbeb" // Warm white
-        castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
       />
     </group>
   );
@@ -150,7 +147,7 @@ export default function Canvas3D({
     <div className="fixed inset-0 w-full h-screen pointer-events-none z-0">
       <Canvas
         camera={{ position: [0, 0, 4.8], fov: 50 }}
-        dpr={[1, 2]}
+        dpr={[1, 1.25]} // a faint backdrop: extra pixels cost frames, not looks
         gl={{ antialias: true, alpha: true }}
       >
         <color attach="background" args={["#09090b"]} />

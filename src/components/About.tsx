@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, useInView, useScroll, useTransform, useSpring } from "framer-motion";
+import { Fragment, useRef, useState, useEffect } from "react";
+import { motion, MotionConfig, useInView, useScroll, useTransform, type Variants } from "framer-motion";
 import Image from "next/image";
-import { Code2, BrainCircuit, Lightbulb, Download } from "lucide-react";
+import Link from "next/link";
+import { Download } from "lucide-react";
+import { usePageReady } from "@/lib/pageReady";
 
 /* ── Animated stat counter ─────────────────────────────────────── */
 function CountUp({ target, suffix = "" }: { target: number | string; suffix?: string }) {
@@ -32,194 +34,194 @@ function CountUp({ target, suffix = "" }: { target: number | string; suffix?: st
   return <span ref={ref}>{count}{suffix}</span>;
 }
 
-/* ── Skill items config ───────────────────────────────────────── */
-const skillItems = [
-  {
-    icon: <Code2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />,
-    bg: "from-violet-600 to-violet-800",
-    title: "Web Development",
-    desc: "Creating responsive and user-friendly web applications.",
-  },
-  {
-    icon: <BrainCircuit className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />,
-    bg: "from-sky-600 to-sky-800",
-    title: "IoT Solutions",
-    desc: "Building smart embedded systems and sensor controllers.",
-  },
-  {
-    icon: <Lightbulb className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />,
-    bg: "from-emerald-600 to-emerald-800",
-    title: "Data & AI Engineering",
-    desc: "Managing intelligent pipelines and ML models.",
-  },
+const strengths = [
+  { title: "Machine Learning", desc: "Predictive models for real-world data, including genomics." },
+  { title: "Speech & Generative AI", desc: "Speech-to-text transcripts with AI-generated summaries." },
+  { title: "Full-Stack Engineering", desc: "Databases, backends and web apps that put AI to work." },
 ];
 
-/* ── Bottom stats config ──────────────────────────────────────── */
-const stats = [
-  { icon: "🎓", label: "Education",   value: "B.Tech CSE",  sub: "PSE (8.01 CGPA)" },
-  { icon: "🚀", label: "Projects",    value: 10,            sub: "Completed", suffix: "+" },
-  { icon: "💼", label: "Experience",  value: "6+",          sub: "Months Exp", suffix: "m" },
-  { icon: "🏆", label: "Specialization", value: 4,          sub: "Core Areas", suffix: "+" },
+const stats: { value: number | string; suffix?: string; label: string }[] = [
+  { value: 3, label: "Internships in AI/ML and software" },
+  { value: 10, suffix: "+", label: "Projects completed" },
+  { value: "8.01", label: "CGPA, B.Tech Computer Engineering" },
 ];
 
-export default function About() {
+const ease = [0.16, 1, 0.3, 1] as const;
+
+const stagger: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.1 } },
+};
+const rise: Variants = {
+  hidden: { opacity: 0, y: 30 },
+  show: { opacity: 1, y: 0, transition: { duration: 1, ease } },
+};
+
+/* ── Entrance: text loads in from the left, the picture arrives from the right ── */
+const lead =
+  "I'm Vidhi Markana, an AI/ML Engineer at Dual Life Quant. I turn complex data into AI that people can actually use.";
+
+const leadWords: Variants = {
+  hidden: {},
+  show: { transition: { delayChildren: 0.25, staggerChildren: 0.045 } },
+};
+const wordFromLeft: Variants = {
+  hidden: { opacity: 0, x: -90 },
+  show: { opacity: 1, x: 0, transition: { duration: 1.2, ease } },
+};
+const headingFromLeft: Variants = {
+  hidden: { x: "-105%" },
+  show: { x: "0%", transition: { duration: 1.3, ease } },
+};
+// A soft-edged mask slides across, so the paragraph fills in from left to right
+const wipeFromLeft: Variants = {
+  hidden: { x: -50, maskPosition: "100% 0%" },
+  show: {
+    x: 0,
+    maskPosition: "0% 0%",
+    transition: { duration: 2, ease: [0.4, 0, 0.2, 1], delay: 0.9 },
+  },
+};
+const buttonFromLeft: Variants = {
+  hidden: { opacity: 0, x: -60 },
+  show: { opacity: 1, x: 0, transition: { duration: 1, ease, delay: 1.7 } },
+};
+const pictureFromRight: Variants = {
+  hidden: { opacity: 0, x: "65%", rotateY: -38, scale: 0.86 },
+  show: {
+    opacity: 1,
+    x: "0%",
+    rotateY: 0,
+    scale: 1,
+    transition: { duration: 1.9, ease, delay: 0.2 },
+  },
+};
+
+/** `asPage`: used as the opening of /about, with the page's main heading. */
+export default function About({ asPage = false }: { asPage?: boolean }) {
+  const Heading = asPage ? "h1" : "h2";
+  const ready = usePageReady();
   const sectionRef = useRef<HTMLElement>(null);
-  const inView = useInView(sectionRef, { once: true, margin: "-40px" });
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const leftXRaw = useTransform(scrollYProgress, [0, 0.4], [-40, 0]);
-  const leftX = useSpring(leftXRaw, { stiffness: 90, damping: 20 });
-
-  const rightXRaw = useTransform(scrollYProgress, [0, 0.4], [40, 0]);
-  const rightX = useSpring(rightXRaw, { stiffness: 90, damping: 20 });
-
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.35], [0, 1]);
-
-  const statsYRaw = useTransform(scrollYProgress, [0.1, 0.45], [25, 0]);
-  const statsY = useSpring(statsYRaw, { stiffness: 90, damping: 20 });
-  const statsOpacity = useTransform(scrollYProgress, [0.1, 0.38], [0, 1]);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], [50, -50]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <section
       id="about"
       ref={sectionRef}
-      className="relative z-10 w-full min-h-screen py-14 xs:py-16 sm:py-20 lg:py-24 px-3.5 xs:px-4 sm:px-8 md:px-14 lg:px-20 overflow-hidden select-none bg-black flex flex-col justify-between"
+      className="relative z-10 w-full overflow-hidden bg-black px-4 py-24 sm:px-8 sm:py-32 md:px-12"
     >
-      {/* Background ambient glow */}
-      <div className="absolute top-1/4 right-10 w-[240px] h-[240px] sm:w-[350px] sm:h-[350px] rounded-full bg-violet-600/5 blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/4 w-[200px] h-[200px] sm:w-[300px] sm:h-[300px] rounded-full bg-amber-500/5 blur-[90px] pointer-events-none" />
+      <div className="mx-auto max-w-6xl">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+          <motion.div initial="hidden" whileInView={ready ? "show" : undefined} viewport={{ once: true, amount: 0.35 }}>
+            <Heading className="overflow-hidden pb-2 font-display text-5xl font-semibold leading-[1.02] tracking-tight text-white sm:text-7xl">
+              <motion.span variants={headingFromLeft} className="block">
+                Get to know <span className="text-gold">me</span>
+              </motion.span>
+            </Heading>
 
-      {/* ── Top Header ── */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5 }}
-        className="flex flex-col items-center gap-1 text-center mb-6 sm:mb-12"
-      >
-        <div className="flex items-center gap-2">
-          <div className="h-px w-6 sm:w-8 bg-neutral-800" />
-          <span className="text-[8.5px] xs:text-[9px] sm:text-[10px] font-mono tracking-[0.3em] text-neutral-500 uppercase">About Me</span>
-          <div className="h-px w-6 sm:w-8 bg-neutral-800" />
-        </div>
-        <h2 className="text-2xl xs:text-3xl sm:text-4xl lg:text-5xl font-display font-extrabold text-white">
-          Get To Know <span className="text-amber-400">Me</span>
-        </h2>
-        <div className="w-8 h-0.5 bg-amber-500 rounded-full mt-1.5" />
-      </motion.div>
+            <motion.p
+              variants={leadWords}
+              className="mt-8 max-w-xl text-balance font-display text-2xl leading-snug text-white sm:text-3xl"
+            >
+              {lead.split(" ").map((word, i) => (
+                <Fragment key={i}>
+                  <motion.span variants={wordFromLeft} className="inline-block">
+                    {word}
+                  </motion.span>{" "}
+                </Fragment>
+              ))}
+            </motion.p>
 
-      {/* ── Main Content Grid ── */}
-      <div className="flex-1 flex items-center py-2 sm:py-6">
-        <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+            <motion.p
+              variants={wipeFromLeft}
+              className="mt-6 max-w-xl text-base leading-relaxed text-neutral-400 [mask-image:linear-gradient(to_right,#000_40%,transparent_60%)] [mask-size:250%_100%]"
+            >
+              My work runs from predictive genomics and hospital management systems to speech tools that
+              transcribe conversations and summarise them automatically. I also build what surrounds the
+              model, from the database to the interface, so an idea can become a working product.
+            </motion.p>
 
-          {/* Left Column: Information Card */}
-          <motion.div
-            style={{ x: leftX, opacity: contentOpacity }}
-            className="lg:col-span-6 flex flex-col gap-4"
-          >
-            <div className="bg-neutral-900/30 border border-neutral-800/60 rounded-2xl p-4 xs:p-5 sm:p-6 backdrop-blur-md flex flex-col gap-3.5 sm:gap-4">
-              <div>
-                <p className="text-neutral-500 text-[8.5px] xs:text-[9px] sm:text-[10px] font-mono mb-0.5 uppercase tracking-wider">Hi, I&apos;m</p>
-                <h3 className="text-xl xs:text-2xl sm:text-3xl font-display font-extrabold text-white tracking-tight">
-                  Vidhi Markana <span className="inline-block animate-bounce">👋</span>
-                </h3>
-                <span className="inline-block text-[8.5px] xs:text-[9px] sm:text-[10px] font-mono px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400/90 tracking-wider mt-1.5">
-                  B.Tech CSE · Final Year Student
-                </span>
-              </div>
-
-              <p className="text-neutral-300 text-[11px] xs:text-xs sm:text-[13px] leading-relaxed">
-                I am a dedicated Computer Engineering student with a passion for creating innovative solutions. 
-                My expertise spans Web Development, IoT, and Data Engineering, allowing me to approach problems from multiple perspectives.
-              </p>
-
-              {/* Stacked Skill highlights */}
-              <div className="flex flex-col gap-2.5 mt-1">
-                {skillItems.map((item) => (
-                  <div
-                    key={item.title}
-                    className="flex items-center gap-2.5 sm:gap-3 group"
-                  >
-                    <div className={`w-7 h-7 xs:w-8 xs:h-8 rounded-lg bg-gradient-to-br ${item.bg} flex items-center justify-center flex-shrink-0 shadow`}>
-                      {item.icon}
-                    </div>
-                    <div>
-                      <div className="text-xs sm:text-sm font-display font-bold text-white group-hover:text-amber-400 transition-colors">
-                        {item.title}
-                      </div>
-                      <div className="text-[9.5px] xs:text-[10px] text-neutral-400 mt-0.5 leading-tight">{item.desc}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Resume button */}
-            <motion.a
+            <motion.div variants={buttonFromLeft} className="mt-9 flex flex-wrap gap-3">
+            <a
               href="/assets/Vidhi_Markana_Resume.pdf"
               target="_blank"
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="flex items-center gap-2 self-start px-4 xs:px-5 py-2 xs:py-2.5 border border-neutral-800 rounded-full text-[11px] xs:text-xs font-mono text-neutral-300 hover:text-white hover:border-amber-500/40 hover:bg-amber-500/10 transition-all duration-300 group"
+              className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-colors duration-300 hover:bg-[#f3c567]"
             >
-              <span>Download Resume</span>
-              <Download className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform" />
-            </motion.a>
+              Download resume
+              <Download className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
+            </a>
+              {!asPage && (
+                <Link
+                  href="/about"
+                  className="rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-white hover:text-black"
+                >
+                  My story
+                </Link>
+              )}
+            </motion.div>
           </motion.div>
 
-          {/* Right Column: 3D Illustration */}
+          {/* The outer box stays still so it can detect when it is on screen */}
           <motion.div
-            style={{ x: rightX, opacity: contentOpacity }}
-            className="lg:col-span-6 flex justify-center items-center relative h-[210px] xs:h-[260px] sm:h-[340px] lg:h-[400px] w-full"
+            initial="hidden"
+            whileInView={ready ? "show" : undefined}
+            viewport={{ once: true, amount: 0.35 }}
+            className="relative aspect-[4/3] w-full [perspective:1400px]"
           >
-            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-violet-600/5 via-transparent to-amber-500/5 blur-xl scale-95 pointer-events-none" />
-
-            <div className="relative w-full h-full max-w-[480px]">
+            <motion.div variants={pictureFromRight} className="absolute inset-0 will-change-transform">
+            <motion.div style={{ y: imageY }} className="absolute inset-0 lg:-inset-x-8">
+              <div className="absolute inset-0 bg-[radial-gradient(closest-side,rgba(243,197,103,0.17),transparent)]" />
+              {/* screen blending drops the image's black backdrop, leaving only the figure */}
               <Image
                 src="/assets/about.png"
-                alt="Vidhi Markana Desk Render"
+                alt="Illustration of Vidhi working on a laptop at a desk"
                 fill
-                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 500px, 480px"
-                className="object-contain drop-shadow-[0_15px_30px_rgba(0,0,0,0.8)]"
+                sizes="(max-width: 1024px) 95vw, 620px"
+                className="object-contain mix-blend-screen"
                 priority
               />
-
-              {/* Floating micro tagline */}
-              <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 z-20 px-3 xs:px-3.5 py-1 rounded-full border border-neutral-800/80 bg-neutral-950/85 backdrop-blur-md shadow-lg shadow-black/50 whitespace-nowrap">
-                <span className="text-[7.5px] xs:text-[8.5px] sm:text-[9px] font-mono tracking-[0.2em] text-amber-400/90 uppercase leading-none">
-                  Focus · Plan · Code · Repeat
-                </span>
-              </div>
-            </div>
+            </motion.div>
+            </motion.div>
           </motion.div>
-
         </div>
-      </div>
 
-      {/* ── Bottom Stats Bar ── */}
-      <motion.div
-        style={{ y: statsY, opacity: statsOpacity }}
-        className="w-full max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-2 xs:gap-2.5 sm:gap-3.5 mt-6 sm:mt-8"
-      >
-        {stats.map((s) => (
-          <div
-            key={s.label}
-            className="flex items-center gap-2 xs:gap-2.5 sm:gap-3 bg-neutral-900/20 border border-neutral-800/40 rounded-xl px-2.5 xs:px-3 sm:px-4 py-2 xs:py-2.5 backdrop-blur-sm hover:border-amber-500/20 transition-all duration-300 group"
-          >
-            <span className="text-sm xs:text-base sm:text-lg flex-shrink-0">{s.icon}</span>
-            <div className="min-w-0 flex-1">
-              <div className="text-[7px] xs:text-[7.5px] sm:text-[8px] font-mono text-neutral-400 uppercase tracking-wider leading-none truncate">{s.label}</div>
-              <div className="text-xs xs:text-sm font-display font-extrabold text-white group-hover:text-amber-400 transition-colors mt-0.5 sm:mt-1 leading-none">
+        {/* What I do */}
+        <motion.ul
+          variants={stagger}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.3 }}
+          className="mt-20 grid gap-8 border-t border-white/10 pt-10 sm:mt-24 md:grid-cols-3 md:gap-12"
+        >
+          {strengths.map((s) => (
+            <motion.li key={s.title} variants={rise}>
+              <h3 className="font-display text-xl font-semibold text-white">{s.title}</h3>
+              <p className="mt-2 text-base leading-relaxed text-neutral-400">{s.desc}</p>
+            </motion.li>
+          ))}
+        </motion.ul>
+
+        {/* Numbers */}
+        <motion.dl
+          variants={stagger}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.3 }}
+          className="mt-14 grid gap-8 border-t border-white/10 pt-10 sm:grid-cols-3 md:gap-12"
+        >
+          {stats.map((s) => (
+            <motion.div key={s.label} variants={rise} className="flex flex-col-reverse justify-end">
+              <dt className="mt-2 text-sm text-neutral-400">{s.label}</dt>
+              <dd className="text-gold font-display text-6xl font-light tabular-nums tracking-tight sm:text-7xl">
                 <CountUp target={s.value} suffix={s.suffix} />
-              </div>
-              <div className="text-[7px] xs:text-[7.5px] sm:text-[8px] text-neutral-500 mt-0.5 sm:mt-1 leading-none truncate">{s.sub}</div>
-            </div>
-          </div>
-        ))}
-      </motion.div>
+              </dd>
+            </motion.div>
+          ))}
+        </motion.dl>
+      </div>
     </section>
+    </MotionConfig>
   );
 }

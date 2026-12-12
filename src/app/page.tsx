@@ -9,16 +9,26 @@ import About from "@/components/About";
 import Timeline from "@/components/Timeline";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
 import CustomCursor from "@/components/CustomCursor";
 import Navbar from "@/components/Navbar";
 import Loader from "@/components/Loader";
 import Skills from "@/components/Skills";
+import { introSeen, markIntroSeen } from "@/lib/intro";
+import { usePageReady } from "@/lib/pageReady";
 // import Certifications from "@/components/Certifications";
 
 export default function Home() {
+  const ready = usePageReady();
   const { scrollYProgress } = useScroll();
-  const [isLoading, setIsLoading] = useState(true);
+  // Skip the opening curtain when coming back from a project page
+  const [isLoading, setIsLoading] = useState(() => !introSeen());
+
+  const handleIntroDone = () => {
+    markIntroSeen();
+    setIsLoading(false);
+  };
 
   // Scroll transforms to fade out hero specific layers quickly
   // Total scroll length is now 5 sections, so Hero is the first ~15%
@@ -33,11 +43,11 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="relative bg-black min-h-screen text-white overflow-hidden selection:bg-white selection:text-black">
+    <main className="relative bg-black min-h-screen text-white overflow-x-clip selection:bg-white selection:text-black">
       {/* Preloader Overlay Screen */}
       <AnimatePresence mode="wait">
         {isLoading && (
-          <Loader onComplete={() => setIsLoading(false)} />
+          <Loader onComplete={handleIntroDone} />
         )}
       </AnimatePresence>
 
@@ -67,7 +77,7 @@ export default function Home() {
       <div className="relative z-10 w-full">
         {/* Hero Section */}
         <div className="h-screen w-full relative">
-          <Hero scrollProgress={scrollYProgress} startAnimation={!isLoading} />
+          <Hero scrollProgress={scrollYProgress} startAnimation={!isLoading && ready} />
         </div>
 
         {/* About Section */}
@@ -79,15 +89,17 @@ export default function Home() {
         {/* Skills Section */}
         <Skills />
 
-        {/* Pinned Horizontal Projects Section */}
+        {/* Stacking Projects Section */}
         <Projects />
 
         {/* Certifications Section (Temporarily hidden)
         <Certifications />
         */}
 
-        {/* Contact Form & Footer Section */}
+        {/* Contact Form Section */}
         <Contact />
+
+        <Footer />
       </div>
     </main>
   );

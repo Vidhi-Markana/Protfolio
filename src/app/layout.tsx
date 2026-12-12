@@ -1,5 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import PageTransition from "@/components/PageTransition";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
+
+// Variable fonts, every weight in one file. Kept in the project so a build never depends on Google
+const inter = localFont({ src: "../fonts/Inter.woff2", weight: "100 900", variable: "--font-inter" });
+const outfit = localFont({ src: "../fonts/Outfit.woff2", weight: "100 900", variable: "--font-outfit" });
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -8,6 +15,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Er. Vidhi Markana | Full Stack & AI Developer | Portfolio",
   description:
     "Explore the portfolio of Er. Vidhi Markana — Full Stack Engineer & Creative Technologist specializing in React, Next.js, Python, IoT, Machine Learning, and interactive 3D web applications.",
@@ -28,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://vidhimarkana.dev",
+    url: SITE_URL,
     title: "Er. Vidhi Markana | Full Stack & AI Developer Portfolio",
     description:
       "Interactive 3D portfolio featuring IoT solutions, Full-Stack applications, and AI Emotion Recognition pipelines by Er. Vidhi Markana.",
@@ -44,9 +52,6 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
-  icons: {
-    icon: "/favicon.ico",
-  },
 };
 
 export default function RootLayout({
@@ -57,10 +62,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="h-full antialiased"
+      // No fixed height here: Lenis watches <html> to learn when the page gets taller
+      className={`${inter.variable} ${outfit.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-black text-white selection:bg-neutral-800 selection:text-white">
+      <body className="min-h-screen flex flex-col bg-black text-white selection:bg-neutral-800 selection:text-white">
         {children}
+        <PageTransition />
       </body>
     </html>
   );
