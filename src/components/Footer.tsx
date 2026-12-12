@@ -19,7 +19,7 @@ const connect = [
   { label: "Instagram", href: "https://www.instagram.com/vidhu_markana06" },
 ];
 
-const linkClass = "text-base text-neutral-300 transition-colors duration-300 hover:text-[#f3c567]";
+const linkClass = "block py-2.5 text-base text-neutral-300 transition-colors duration-300 hover:text-[#f3c567]";
 
 export default function Footer() {
   const pathname = usePathname();
@@ -34,15 +34,15 @@ export default function Footer() {
             </p>
             <a
               href="mailto:vidhimarkana@gmail.com"
-              className="mt-5 inline-block text-base text-[#f3c567] underline decoration-[#f3c567]/40 underline-offset-8 transition-colors duration-300 hover:decoration-[#f3c567]"
+              className="mt-3 inline-block py-2.5 text-base text-[#f3c567] underline decoration-[#f3c567]/40 underline-offset-8 transition-colors duration-300 hover:decoration-[#f3c567]"
             >
               vidhimarkana@gmail.com
             </a>
           </div>
 
           <nav aria-label="Footer">
-            <h2 className="mb-4 text-sm text-neutral-400">Explore</h2>
-            <ul className="space-y-3">
+            <h2 className="mb-2 text-sm text-neutral-400">Explore</h2>
+            <ul>
               {explore.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
@@ -54,8 +54,8 @@ export default function Footer() {
           </nav>
 
           <div>
-            <h2 className="mb-4 text-sm text-neutral-400">Connect</h2>
-            <ul className="space-y-3">
+            <h2 className="mb-2 text-sm text-neutral-400">Connect</h2>
+            <ul>
               {connect.map((l) => (
                 <li key={l.href}>
                   <a href={l.href} target="_blank" rel="noopener noreferrer" className={linkClass}>

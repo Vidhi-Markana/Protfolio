@@ -32,7 +32,7 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
 
   useEffect(() => {
     let cancelled = false;
-    const controls = animate(progress, 1, { duration: reduced ? 0.3 : 1.9, ease: [0.65, 0, 0.35, 1] });
+    const controls = animate(progress, 1, { duration: reduced ? 0.3 : 1.15, ease: [0.65, 0, 0.35, 1] });
     controls.then(() => {
       if (!cancelled) onComplete();
     });
@@ -45,24 +45,24 @@ export default function Loader({ onComplete }: { onComplete: () => void }) {
   }, []);
 
   return (
-    <motion.div className="fixed inset-0 z-[99999]" onClick={onComplete} exit={{ transition: { duration: 1.25 } }}>
+    <motion.div className="fixed inset-0 z-[99999]" onClick={onComplete} exit={{ transition: { duration: 0.95 } }}>
       {/* Second layer, trailing the first for depth */}
       <motion.div
         className="absolute inset-0 bg-[#2a2113]"
         exit={reduced ? { opacity: 0 } : { y: "-100%" }}
-        transition={{ duration: 1.05, ease: lift, delay: 0.14 }}
+        transition={{ duration: 0.8, ease: lift, delay: 0.1 }}
       />
 
       <motion.div
         className="absolute inset-0 overflow-hidden bg-[#0a0a0b]"
         exit={reduced ? { opacity: 0 } : { y: "-100%" }}
-        transition={{ duration: 1.05, ease: lift }}
+        transition={{ duration: 0.8, ease: lift }}
       >
         {/* Moves down while its screen moves up, so the name seems to stay behind */}
         <motion.div
           className="flex h-full w-full flex-col items-center justify-center"
           exit={reduced ? undefined : { y: "55%" }}
-          transition={{ duration: 1.05, ease: lift }}
+          transition={{ duration: 0.8, ease: lift }}
         >
           <p
             aria-label="Vidhi Markana"

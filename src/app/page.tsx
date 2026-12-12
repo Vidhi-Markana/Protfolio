@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useScroll, useTransform, motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Canvas3D from "@/components/Canvas3D";
+import Backdrop from "@/components/Backdrop";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Timeline from "@/components/Timeline";
@@ -21,7 +21,6 @@ import { usePageReady } from "@/lib/pageReady";
 
 export default function Home() {
   const ready = usePageReady();
-  const { scrollYProgress } = useScroll();
   // Skip the opening curtain when coming back from a project page
   const [isLoading, setIsLoading] = useState(() => !introSeen());
 
@@ -29,10 +28,6 @@ export default function Home() {
     markIntroSeen();
     setIsLoading(false);
   };
-
-  // Scroll transforms to fade out hero specific layers quickly
-  // Total scroll length is now 5 sections, so Hero is the first ~15%
-  const spotlightOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
 
   useEffect(() => {
     // Refresh ScrollTrigger to ensure all coordinates are computed correctly after layout settling
@@ -62,23 +57,12 @@ export default function Home() {
 
 
 
-      {/* Cinematic HTML Spotlight Glow (fades on scroll) */}
-      <motion.div 
-        style={{ opacity: spotlightOpacity }} 
-        className="spotlight-glow" 
-      />
-
-      {/* 3D WebGL Background Scene (contains reflective metallic text & particles) */}
-      <Canvas3D scrollProgress={scrollYProgress} />
-
-
+      <Backdrop />
 
       {/* HTML Content Overlay */}
       <div className="relative z-10 w-full">
         {/* Hero Section */}
-        <div className="h-screen w-full relative">
-          <Hero scrollProgress={scrollYProgress} startAnimation={!isLoading && ready} />
-        </div>
+        <Hero startAnimation={!isLoading && ready} />
 
         {/* About Section */}
         <About />

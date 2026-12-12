@@ -11,7 +11,6 @@ const outfit = localFont({ src: "../fonts/Outfit.woff2", weight: "100 900", vari
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 };
 
 export const metadata: Metadata = {

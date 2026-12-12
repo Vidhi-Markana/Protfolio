@@ -144,14 +144,16 @@ export default function About({ asPage = false }: { asPage?: boolean }) {
             </motion.p>
 
             <motion.div variants={buttonFromLeft} className="mt-9 flex flex-wrap gap-3">
+              {process.env.RESUME_URL && (
             <a
-              href="/assets/Vidhi_Markana_Resume.pdf"
+              href={process.env.RESUME_URL}
               target="_blank"
               className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-colors duration-300 hover:bg-[#f3c567]"
             >
               Download resume
               <Download className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" />
             </a>
+              )}
               {!asPage && (
                 <Link
                   href="/about"
@@ -180,7 +182,7 @@ export default function About({ asPage = false }: { asPage?: boolean }) {
                 fill
                 sizes="(max-width: 1024px) 95vw, 620px"
                 className="object-contain mix-blend-screen"
-                priority
+                priority={asPage}
               />
             </motion.div>
             </motion.div>

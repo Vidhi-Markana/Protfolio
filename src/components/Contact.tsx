@@ -286,13 +286,13 @@ export default function Contact({ asPage = false }: { asPage?: boolean }) {
             </AnimatePresence>
           </div>
 
-          <ul className="mt-14 flex flex-col gap-x-12 gap-y-5 sm:flex-row sm:flex-wrap sm:justify-center">
+          <ul className="mt-14 flex flex-col gap-x-12 gap-y-1 sm:flex-row sm:flex-wrap sm:justify-center">
             {contactLinks.map(({ icon: Icon, label, href, external }) => (
               <li key={href}>
                 <a
                   href={href}
                   {...(external && { target: "_blank", rel: "noopener noreferrer" })}
-                  className="flex items-center gap-3 text-base text-neutral-200 transition-colors duration-300 hover:text-[#f3c567]"
+                  className="flex items-center gap-3 py-3 text-base text-neutral-200 transition-colors duration-300 hover:text-[#f3c567]"
                 >
                   <Icon className="h-5 w-5 shrink-0 text-[#f3c567]" />
                   {label}

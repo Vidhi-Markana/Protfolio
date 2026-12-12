@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
@@ -8,7 +9,11 @@ const localAddresses = Object.values(networkInterfaces())
   .filter(({ family, internal }) => family === "IPv4" && !internal)
   .map(({ address }) => address);
 
+// Resume buttons appear once this file exists (restart the dev server after adding it)
+const resume = "/assets/Vidhi_Markana_Resume.pdf";
+
 const nextConfig: NextConfig = {
+  env: { RESUME_URL: existsSync(`public${resume}`) ? resume : "" },
   allowedDevOrigins: localAddresses,
   // The standard name is llms.txt; people also try the singular
   async redirects() {

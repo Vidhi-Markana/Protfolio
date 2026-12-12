@@ -39,10 +39,10 @@ export default function PageTransition() {
       scope.current.style.visibility = "visible";
       animate(".pt-line", { pathLength: 0, opacity: 0 }, { duration: 0 });
       animate(".pt-mark", { y: 0 }, { duration: 0 });
-      animate(".pt-back", { y: ["100%", "0%"] }, { duration: 0.5, ease: sweep });
-      const covered = animate(".pt-front", { y: ["100%", "0%"] }, { duration: 0.5, ease: sweep, delay: 0.07 });
-      animate(".pt-line", { opacity: 1 }, { duration: 0.1, delay: 0.25 });
-      const drawn = animate(".pt-line", { pathLength: [0, 1] }, { duration: 0.75, ease: [0.5, 0, 0.2, 1], delay: 0.25 });
+      animate(".pt-back", { y: ["100%", "0%"] }, { duration: 0.36, ease: sweep });
+      const covered = animate(".pt-front", { y: ["100%", "0%"] }, { duration: 0.36, ease: sweep, delay: 0.04 });
+      animate(".pt-line", { opacity: 1 }, { duration: 0.1, delay: 0.14 });
+      const drawn = animate(".pt-line", { pathLength: [0, 1] }, { duration: 0.5, ease: [0.5, 0, 0.2, 1], delay: 0.14 });
 
       await covered;
       router.push(href);
@@ -54,10 +54,10 @@ export default function PageTransition() {
       }
 
       // The front lifts first and the mark lags behind it, the same move as the opening screen
-      animate(".pt-mark", { y: "45vh" }, { duration: 0.75, ease: sweep });
-      animate(".pt-front", { y: "-100%" }, { duration: 0.75, ease: sweep });
-      const lifted = animate(".pt-back", { y: "-100%" }, { duration: 0.75, ease: sweep, delay: 0.09 });
-      setTimeout(() => setPageReady(true), 260);
+      animate(".pt-mark", { y: "45vh" }, { duration: 0.52, ease: sweep });
+      animate(".pt-front", { y: "-100%" }, { duration: 0.52, ease: sweep });
+      const lifted = animate(".pt-back", { y: "-100%" }, { duration: 0.52, ease: sweep, delay: 0.06 });
+      setTimeout(() => setPageReady(true), 180);
       await lifted;
       scope.current.style.visibility = "hidden";
       busy = false;

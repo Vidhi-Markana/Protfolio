@@ -15,7 +15,7 @@ export default function Logo() {
       initial="rest"
       animate="rest"
       whileHover="hover"
-      className="flex items-center gap-3"
+      className="flex items-center gap-3 py-2.5"
     >
       <svg viewBox="0 0 44 24" fill="none" aria-hidden="true" className="h-[18px] w-auto overflow-visible sm:h-5">
         <motion.path
@@ -38,7 +38,7 @@ export default function Logo() {
           transition={{ pathLength: { duration: 0.7, ease }, opacity: { duration: 0.2 } }}
         />
       </svg>
-      <span className="whitespace-nowrap font-display text-base font-medium tracking-tight text-[#f1ede4] md:hidden lg:inline">
+      <span className="whitespace-nowrap font-display text-base font-medium tracking-tight text-[#f1ede4]">
         Vidhi Markana
       </span>
     </MotionLink>

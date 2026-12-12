@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Side-by-side layouts: laptops, and phones or tablets held sideways */
+@custom-variant wide (@media (min-width: 1024px) or ((min-width: 640px) and (min-aspect-ratio: 5/4)));
+
+/* Phones held sideways, and small phones where everything must fit in less height */
+@custom-variant flat (@media (max-height: 480px) and (min-aspect-ratio: 5/4));
+@custom-variant compact (@media (max-height: 700px) and (max-aspect-ratio: 1/1));
+
 @theme inline {
   --font-sans: var(--font-inter), sans-serif;
   --font-display: var(--font-outfit), sans-serif;
@@ -90,24 +97,6 @@ body {
 }
 
 /* Subtle background vignette removed for clean portfolio backdrop */
-
-/* Cinematic HTML Spotlight Glow overlay */
-.spotlight-glow {
-  position: fixed;
-  top: 0;
-  right: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  background: radial-gradient(
-    circle at 75% 30%,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(212, 175, 55, 0.04) 25%,
-    rgba(0, 0, 0, 0) 65%
-  );
-  z-index: 6; /* sits in front of the video (z-5) but behind the vignette and UI (z-10) */
-  transition: opacity 0.5s ease;
-}
 
 /* Glassmorphism Badge styling for skills */
 .glass-badge {
